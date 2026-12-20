@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1530">
+<title>52 Week Savings 2027</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0b1530;color:#eef2ff;font-family:system-ui,Arial,sans-serif;padding:16px;max-width:620px;margin:auto}
+h1{font-size:22px;text-align:center;margin-top:6px}
+.sub{text-align:center;color:#8fa0d0;font-size:13px;margin-bottom:14px}
+.top{background:#14214a;border-radius:16px;padding:16px;margin-bottom:12px;position:sticky;top:8px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.saved{font-size:30px;font-weight:800;color:#ffd24a;text-align:center}
+.of{text-align:center;color:#8fa0d0;font-size:13px;margin-bottom:10px}
+.bar{height:12px;background:#22326b;border-radius:8px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#ffb300,#ffe066);transition:width .5s}
+.msg{text-align:center;margin-top:10px;font-size:14px;color:#cfe0ff;min-height:20px}
+.stats{display:flex;justify-content:space-around;margin-top:10px;font-size:12px;color:#8fa0d0}
+.stats b{display:block;font-size:16px;color:#fff}
+.card{background:#14214a;border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;color:#ffd24a}
+.card h2 span{color:#8fa0d0;font-size:12px;font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.tile{background:#1d2d63;border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;border:2px solid transparent;transition:transform .15s,background .2s}
+.tile:active{transform:scale(.94)}
+.tile small{display:block;color:#8fa0d0;font-size:10px}
+.tile .amt{font-size:15px;font-weight:700;margin-top:2px}
+.tile.done{background:#ffb300;color:#0b1530;border-color:#ffe066}
+.tile.done small{color:#4a3500}
+.tile.done .amt::before{content:"\2713 "}
+.foot{text-align:center;color:#6f80b5;font-size:12px;margin:18px 0 30px}
+.reset{display:block;margin:0 auto;background:none;border:1px solid #33457f;color:#8fa0d0;padding:8px 16px;border-radius:10px;font-size:12px}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(0);background:#ffb300;color:#0b1530;font-weight:800;padding:18px 26px;border-radius:18px;font-size:20px;z-index:20;transition:transform .3s;text-align:center;max-width:85%}
+.pop.show{transform:translate(-50%,-50%) scale(1)}
+</style>
+</head>
+<body>
+<h1>52 Week Savings 2027</h1>
+<div class="sub">Start at 1,000. Add 100 every week. Goal 1,84,600.</div>
+<div class="top">
+<div class="saved" id="saved">0</div>
+<div class="of" id="of">saved of 1,84,600</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="msg" id="msg"></div>
+<div class="stats"><div><b id="wk">0</b>weeks done</div><div><b id="streak">0</b>in a row</div><div><b id="left">52</b>weeks left</div></div>
+</div>
+<div id="months"></div>
+<button class="reset" onclick="resetAll()">Reset everything</button>
+<div class="foot">Small steps. Big MacBook.</div>
+<div class="pop" id="pop"></div>
+<script>
+var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var START=new Date(2027,0,1);
+var KEY='savings52_2027';
+var done=JSON.parse(localStorage.getItem(KEY)||'[]');
+var weeks=[];
+for(var i=0;i<52;i++){var d=new Date(START.getTime()+i*7*86400000);weeks.push({n:i+1,amt:1000+100*i,date:d});}
+var TOTAL=weeks.reduce(function(a,w){return a+w.amt},0);
+function fmt(n){var s=String(n);if(s.length<=3)return s;var l=s.slice(-3),r=s.slice(0,-3),p=[];while(r.length>2){p.unshift(r.slice(-2));r=r.slice(0,-2)}if(r)p.unshift(r);return p.concat([l]).join(',')}
+var LINES=['Great start. Keep going.','Money in. Habit building.','You are doing it, Chief.','Another week, another win.','Discipline beats luck.','The MacBook is getting closer.','Steady. That is how it is done.','Look at that bar move.','Most people quit by now. Not you.','Consistency is your edge.'];
+var MILES={10:'10 weeks done! Habit locked in.',13:'One quarter done! 20,800 saved.',26:'HALF WAY! Chief, you are unstoppable.',39:'Three quarters done! Almost there.',52:'YOU DID IT! Full year. MacBook time!'};
+function save(){localStorage.setItem(KEY,JSON.stringify(done))}
+function pop(t){var p=document.getElementById('pop');p.textContent=t;p.classList.add('show');setTimeout(function(){p.classList.remove('show')},2200)}
+function toggle(n){var i=done.indexOf(n);if(i>-1){done.splice(i,1)}else{done.push(n);var c=done.length;if(MILES[c])pop(MILES[c]);}save();render();if(done.indexOf(n)>-1&&!MILES[done.length]){document.getElementById('msg').textContent=LINES[Math.floor(Math.random()*LINES.length)]}}
+function resetAll(){if(confirm('Clear all ticks?')){done=[];save();render()}}
+function render(){
+var box=document.getElementById('months');box.innerHTML='';
+var groups={};weeks.forEach(function(w){var m=w.date.getMonth();(groups[m]=groups[m]||[]).push(w)});
+Object.keys(groups).forEach(function(m){
+var ws=groups[m];var sub=ws.reduce(function(a,w){return a+w.amt},0);
+var c=document.createElement('div');c.className='card';
+c.innerHTML='<h2>'+MN[m]+' <span>'+fmt(sub)+' this month</span></h2>';
+var g=document.createElement('div');g.className='grid';
+ws.forEach(function(w){var t=document.createElement('div');t.className='tile'+(done.indexOf(w.n)>-1?' done':'');
+t.innerHTML='<small>Wk '+w.n+' / '+MS[w.date.getMonth()]+' '+w.date.getDate()+'</small><div class="amt">'+fmt(w.amt)+'</div>';
+t.onclick=function(){toggle(w.n)};g.appendChild(t)});
+c.appendChild(g);box.appendChild(c)});
+var sum=weeks.filter(function(w){return done.indexOf(w.n)>-1}).reduce(function(a,w){return a+w.amt},0);
+document.getElementById('saved').textContent=fmt(sum);
+document.getElementById('fill').style.width=(sum/TOTAL*100)+'%';
+document.getElementById('of').textContent='saved of '+fmt(TOTAL)+' ('+Math.round(sum/TOTAL*100)+'%)';
+document.getElementById('wk').textContent=done.length;
+document.getElementById('left').textContent=52-done.length;
+var s=0;for(var k=1;k<=52;k++){if(done.indexOf(k)>-1)s++;else break}
+document.getElementById('streak').textContent=s;
+if(!done.length)document.getElementById('msg').textContent='Tap a week when you have saved it.';
+}
+render();
+</script>
+</body>
+</html>
